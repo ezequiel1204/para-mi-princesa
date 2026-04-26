@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to bottom, #a1c4fd 0%, #c2e9fb 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Fondo decorativo */
+        .background-decor {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 30vh;
+            background: url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&q=80&w=1000') bottom center no-repeat;
+            background-size: cover;
+            opacity: 0.4;
+            filter: blur(2px);
+            z-index: -1;
+        }
+
+        .cursive {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .page-container {
+            width: 90%;
+            max-width: 400px;
+            height: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- SISTEMA DE SOBRE CORREGIDO --- */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            margin-top: 40px;
+            perspective: 1000px;
+        }
+        
+        .envelope {
+            width: 200px;
+            height: 140px;
+            background: #fff;
+            border: 1px solid #ffcad4;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Solapa superior */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-top: 80px solid #ffcad4;
+            transition: transform 0.5s ease, z-index 0.5s;
+            transform-origin: top;
+            z-index: 4; /* Encima de la carta cuando está cerrado */
+        }
+
+        /* Cara frontal del sobre (la que oculta la carta) */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border: 1px solid #ffcad4;
+            border-top: none;
+            z-index: 3; /* Encima de la carta */
+        }
+
+        .envelope.open::before {
+            transform: rotateX(180deg);
+            z-index: 1; /* Pasa atrás al abrirse */
+        }
+
+        .letter-content {
+            position: absolute;
+            width: 180px;
+            height: 120px;
+            left: 10px;
+            background: white;
+            z-index: 2; /* Entre la espalda y el frente del sobre */
+            transition: transform 0.6s ease, opacity 0.4s;
+            padding: 15px;
+            font-size: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            opacity: 0; /* Oculta inicialmente */
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE/Edge */
+        }
+        
+        /* Ocultar scrollbar en Chrome/Safari */
+        .letter-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .envelope.open .letter-content {
+            transform: translateY(-90px);
+            opacity: 1;
+            z-index: 5; /* Sube por encima de la solapa abierta */
+            height: auto;
+            min-height: 180px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Botones de navegación */
+        .nav-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: #fdf2f8;
+            border-color: #f9a8d4;
+            color: #db2777;
+        }
+
+        /* Calendario */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .day {
+            font-size: 12px;
+            padding: 5px;
+            border-radius: 50%;
+        }
+        .special-day {
+            background: #ff4d6d;
+            color: white;
+            position: relative;
+        }
+        .special-day::after {
+            content: '❤️';
+            position: absolute;
+            top: -10px;
+            right: -5px;
+            font-size: 10px;
+        }
+
+        .photo-frame {
+            width: 200px;
+            height: 200px;
+            border: 8px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: rotate(-3deg);
+            background: #eee;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-decor"></div>
+
+    <div class="page-container" id="mainCard">
+        
+        <!-- PÁGINA 1: PORTADA -->
+        <div class="slide active" id="page-1">
+            <div class="mb-4 text-blue-400 opacity-80" style="background: #dbeafe; padding: 40px; border-radius: 20px; width: 100%;">
+                <h1 class="cursive text-5xl mb-2">Feliz</h1>
+                <h2 class="text-xs tracking-widest uppercase font-semibold mb-6">Cumpleaños amor</h2>
+                
+                <div class="flex items-center justify-around mb-6">
+                    <span class="font-light">Nicole</span>
+                    <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white text-xs">❤️</div>
+                    <span class="font-light">Ezequiel</span>
+                </div>
+
+                <p class="text-sm tracking-widest">26.04.2025</p>
+            </div>
+            
+            <svg class="w-16 h-16 text-red-500 mt-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            
+            <button onclick="nextPage()" class="mt-10 nav-btn">Empezar</button>
+        </div>
+
+        <!-- PÁGINA 2: CALENDARIO -->
+        <div class="slide" id="page-2">
+            <div class="text-red-400 mb-2">❤️</div>
+            <h3 class="cursive text-3xl text-pink-700"></h3>
+            <p class="text-[10px] text-gray-500 mb-6 italic">Todo lo bonito cumple años en abril.</p>
+            
+            <div class="bg-blue-100 p-4 rounded-xl w-full">
+                <h4 class="cursive text-xl text-blue-500 mb-2">Abril</h4>
+                <div class="calendar-grid">
+                    <div class="text-[8px] font-bold">D</div><div class="text-[8px] font-bold">L</div><div class="text-[8px] font-bold">M</div><div class="text-[8px] font-bold">M</div><div class="text-[8px] font-bold">J</div><div class="text-[8px] font-bold">V</div><div class="text-[8px] font-bold">S</div>
+                    <div class="day">1</div><div class="day">2</div><div class="day">3</div><div class="day">4</div><div class="day">5</div><div class="day">6</div><div class="day">7</div>
+                    <div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div><div class="day">13</div><div class="day">14</div>
+                    <div class="day">15</div><div class="day">16</div><div class="day">17</div><div class="day">18</div><div class="day">19</div><div class="day">20</div><div class="day">21</div>
+                    <div class="day">22</div><div class="day">23</div><div class="day">24</div><div class="day">25</div><div class="day special-day font-bold">26</div><div class="day">27</div>
+                    <div class="day">28</div><div class="day">29</div><div class="day">30</div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-auto mb-4">
+                <button onclick="prevPage()" class="nav-btn">Atrás</button>
+                <button onclick="nextPage()" class="nav-btn">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 3: EL SOBRE CORREGIDO -->
+        <div class="slide" id="page-3">
+             <h3 class="cursive text-3xl text-pink-700 mb-6">Una carta para ti</h3>
+             
+             <div class="envelope-wrapper" onclick="toggleEnvelope()">
+                <div class="envelope" id="envelope">
+                    <!-- Carta con scroll oculto -->
+                    <div class="letter-content text-left">
+                        <p class="font-bold text-pink-500 mb-1">Mi amor,</p>
+                        <p class="text-gray-600 leading-tight">
+                            Si nuestra historia fuera una película, no empezaría con fuegos artificiales ni con un gran estallido. Empezaría con esa calma que sentí cuando te conocí. ¿Recuerdas? Ese día que ni siquiera podías mirarme. Me fui enamorando de ti, como no hacerlo si eres lo mejor que existe.
+Amo cada momento que pasamos juntos. Amo los momentos que estas conmigo y con mi familia, Esas noches de Nintendo Switch, peleando por la victoria contra mi hermana y mi cuñado; la tensión, las risas, el "me caes mal" cuando te lanzo un caparazón, cuando me robo tu estrella, seguido de la complicidad de saber que, pase lo que pase, somos un equipo.
+
+                          
+                            
+                        </p>
+                    </div>
+                </div>
+                <!-- Lazo decorativo frontal -->
+                <div class="absolute -bottom-2 right-4 z-[10] text-xl">🎀</div>
+             </div>
+
+             <p class="text-[10px] text-gray-400 mt-16">Haz clic en el sobre para abrirlo</p>
+
+             <div class="flex gap-4 mt-auto mb-4">
+                <button onclick="prevPage()" class="nav-btn">Atrás</button>
+                <button onclick="nextPage()" class="nav-btn">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 4: NUESTRA HISTORIA -->
+        <div class="slide" id="page-4">
+            <div class="flex gap-2 mb-2">
+                <div class="w-10 h-10 border-2 border-pink-200 rounded-full flex items-center justify-center text-xs">N</div>
+                <div class="w-10 h-10 border-2 border-pink-200 rounded-full flex items-center justify-center text-xs">E</div>
+            </div>
+            <h3 class="cursive text-4xl text-pink-700 mb-4">Continua...</h3>
+            <div class="text-left px-4 text-xs text-gray-600 leading-relaxed max-h-[300px] overflow-y-auto">
+                <p class="mb-4 italic text-center">"Incluso amo esos momentos de enojo, las diferencias, los roces. Si pudiera volver a conocerte no lo dudaría porque eres lo mejor que me ha pasado, no cambiaría ni un solo segundo. No corregiría ninguna línea de diálogo, porque hasta en nuestras imperfecciones eres perfecta. </p>
+                <br>
+                
+            </div>
+
+            <div class="flex gap-4 mt-auto mb-4">
+                <button onclick="prevPage()" class="nav-btn">Atrás</button>
+                <button onclick="nextPage()" class="nav-btn">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 5: SENTIMIENTOS -->
+        <div class="slide" id="page-5">
+            <div class="text-blue-300 text-4xl mb-4">🕊️</div>
+            <h3 class="cursive text-4xl text-blue-700 mb-6">Continua...</h3>
+            <div class="bg-blue-50 p-6 rounded-2xl">
+                <p class="text-sm text-gray-700 italic leading-loose">
+                    Hoy, que es tu día, quiero prometerte algo, no te quiero perfecta, te quiero real. Te quiero en cada partida del de todo lo que juguemos, en cada risa, en cada momento de silencio compartido.
+Feliz cumpleaños, Nicole. Gracias por dejarme ser el coprotagonista de tu vida. Me gusta todo de ti, incluso lo que aún no conozco, porque estoy listo para seguir descubriéndolo. 
+Te amo con todo mi corazón.
+
+                </p>
+            </div>
+            
+            <div class="flex gap-4 mt-auto mb-4">
+                <button onclick="prevPage()" class="nav-btn">Atrás</button>
+                <button onclick="nextPage()" class="nav-btn">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 6: FINAL / PUZZLE -->
+        <div class="slide" id="page-6">
+            <p class="cursive text-2xl text-pink-600 mb-4">Tú eres la parte que...</p>
+            
+            <div class="photo-frame flex items-center justify-center relative">
+                <img src="PXL_20260211_051730203.jpg" alt="Nosotros" class="w-full h-full object-cover">
+                <div class="absolute -top-4 -right-4 bg-white p-1 rounded shadow">🌸</div>
+            </div>
+
+            <p class="cursive text-2xl text-pink-600 mb-6">...completa todo en mí.</p>
+            
+            <div class="flex gap-2 mb-8 text-2xl">
+                <span>🧩</span><span>🧩</span><span>🧩</span>
+            </div>
+
+            <button onclick="goToPage(1)" class="nav-btn">Volver al inicio</button>
+        </div>
+
+    </div>
+
+    <script>
+        let current = 1;
+        const totalPages = 6;
+
+        function updateDisplay() {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(s => s.classList.remove('active'));
+            
+            const activeSlide = document.getElementById(`page-${current}`);
+            if (activeSlide) {
+                activeSlide.classList.add('active');
+            }
+            
+            if (current !== 3) {
+                const env = document.getElementById('envelope');
+                if (env) env.classList.remove('open');
+            }
+        }
+
+        function nextPage() {
+            if (current < totalPages) {
+                current++;
+                updateDisplay();
+            }
+        }
+
+        function prevPage() {
+            if (current > 1) {
+                current--;
+                updateDisplay();
+            }
+        }
+
+        function goToPage(num) {
+            current = num;
+            updateDisplay();
+        }
+
+        function toggleEnvelope() {
+            const env = document.getElementById('envelope');
+            if (env) env.classList.toggle('open');
+        }
+
+        window.onload = () => {
+            const card = document.getElementById('mainCard');
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.8s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1)';
+                }, 100);
+            }
+        };
+    </script>
+</body>
+</html>
